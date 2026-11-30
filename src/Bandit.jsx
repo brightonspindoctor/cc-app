@@ -176,13 +176,16 @@ function GluteMultiplier({ today, state, update }) {
   const [pulled, setPulled] = useState(false);
 
   const pull = () => {
-    if (g.spun || spinning) return;
+    if (spinning) return;
     setPulled(true);
     navigator.vibrate?.(15);
     setTimeout(() => setPulled(false), 420);
     setTimeout(() => {
       setSpinning(true);
-      update((s) => ({ ...s, glute: { date: today, sel: GLUTES[rand(GLUTES.length)][0], spun: true } }));
+      let j = rand(GLUTES.length - 1);
+      if (g.spun && j >= pos) j += 1; // a new exercise each pull
+      else if (!g.spun) j = rand(GLUTES.length);
+      update((s) => ({ ...s, glute: { date: today, sel: GLUTES[j][0], spun: true } }));
       setSpinId((n) => n + 1);
     }, 180);
   };
@@ -192,14 +195,14 @@ function GluteMultiplier({ today, state, update }) {
     <section className="glute">
       <div className="glute-head">
         <h2>Glute Multiplier</h2>
-        <span>Bonus spin · once a day</span>
+        <span>Bonus spins · as many as you like</span>
       </div>
       <div className="machine-wrap glute-wrap">
         <div className="machine glute-machine">
           <div className="glute-crown">
-            <span className={`bulb ${g.spun ? "" : "lit"} ${spinning ? "chase" : ""}`} />
+            <span className={`bulb lit ${spinning ? "chase" : ""}`} />
             <span className="glute-label">×</span>
-            <span className={`bulb ${g.spun ? "" : "lit"} ${spinning ? "chase" : ""}`} style={{ animationDelay: ".15s" }} />
+            <span className={`bulb lit ${spinning ? "chase" : ""}`} style={{ animationDelay: ".15s" }} />
           </div>
           <div className="window glute-window">
             <Reel index={1} items={GLUTES} pos={pos} spinId={spinId} lit={g.spun} onSettled={() => setSpinning(false)} />
@@ -207,9 +210,9 @@ function GluteMultiplier({ today, state, update }) {
           </div>
           <div className="base" />
         </div>
-        <Lever variant="gold" label="Pull the Glute Multiplier lever" pulled={pulled} disabled={g.spun} onPull={pull} />
+        <Lever variant="gold" label="Pull the Glute Multiplier lever" pulled={pulled} disabled={spinning} onPull={pull} />
       </div>
-      <p className="status glute-status">{!g.spun ? "Pull the gold lever for a bonus glute exercise." : spinning ? "Spinning…" : "Your bonus:"}</p>
+      <p className="status glute-status">{!g.spun ? "Pull the gold lever for a bonus glute exercise." : spinning ? "Spinning…" : "Your bonus (pull again for another):"}</p>
       {g.spun && !spinning && (
         <div className="glute-result">
           <div className="ex-row"><span>{name}</span><em>{dose}</em></div>
